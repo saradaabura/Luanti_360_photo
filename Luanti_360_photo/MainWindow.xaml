@@ -11,6 +11,11 @@
         <TextBox TextWrapping="Wrap" Text="ここに実行結果が表示されます。" Margin="10,217,10,31" Name="OutputTextBox" TextChanged="OutputTextBox_TextChanged"/>
         <Button Content="有効なLuantiウィンドウを選択" HorizontalAlignment="Left" Margin="16,66,0,0" VerticalAlignment="Top" Click="Choose_Luanti_window" FontSize="20"/>
         <Button Content="スティッチプログラムの実行" HorizontalAlignment="Left" Margin="16,115,0,0" VerticalAlignment="Top" Click="Run_stitch" FontSize="20" Width="241"/>
-
+        <TextBox HorizontalAlignment="Left" Margin="380,85,0,0" TextWrapping="Wrap" Text="screenshots/" VerticalAlignment="Top" Width="120" TextChanged="screenshot_path_Changed"/>
+        <Label Content="対象の画像ディレクトリ" HorizontalAlignment="Left" Margin="376,58,0,0" VerticalAlignment="Top" Height="27"/>
+        <TextBox HorizontalAlignment="Left" Margin="380,130,0,0" TextWrapping="Wrap" Text="72.0" VerticalAlignment="Top" Width="120" TextChanged="FOV_deg_Changed"/>
+        <Label Content="設定したFOV" HorizontalAlignment="Left" Margin="376,103,0,0" VerticalAlignment="Top" Height="27"/>
+        <TextBox HorizontalAlignment="Left" Margin="380,173,0,0" TextWrapping="Wrap" Text="panorama.png" VerticalAlignment="Top" Width="120" TextChanged="panorama_filename_Changed"/>
+        <Label Content="出力ファイル名" HorizontalAlignment="Left" Margin="376,146,0,0" VerticalAlignment="Top" Height="27"/>
     </Grid>
 </Window>
