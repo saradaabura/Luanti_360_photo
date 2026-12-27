@@ -1,0 +1,16 @@
+﻿<Window x:Class="Luanti_360_photo.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Luanti_360_photo"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800">
+    <Grid>
+        <TextBlock HorizontalAlignment="Left" Margin="10,10,0,0" TextWrapping="Wrap" Text="Luantiで360度写真を撮るソフト" VerticalAlignment="Top" FontSize="24"/>
+        <TextBox TextWrapping="Wrap" Text="ここに実行結果が表示されます。" Margin="10,217,10,31" Name="OutputTextBox" TextChanged="OutputTextBox_TextChanged"/>
+        <Button Content="有効なLuantiウィンドウを選択" HorizontalAlignment="Left" Margin="16,66,0,0" VerticalAlignment="Top" Click="Choose_Luanti_window" FontSize="20"/>
+        <Button Content="スティッチプログラムの実行" HorizontalAlignment="Left" Margin="16,115,0,0" VerticalAlignment="Top" Click="Run_stitch" FontSize="20" Width="241"/>
+
+    </Grid>
+</Window>
