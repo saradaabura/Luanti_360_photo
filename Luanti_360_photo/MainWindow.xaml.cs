@@ -1,11 +1,18 @@
 ﻿using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Security.AccessControl;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 
 namespace Luanti_360_photo
-{
+{ 
+    public record RunningAppInfo(
+        int ProcessId,
+        string ProcessName,
+        string Title,
+        string FileDescription
+);
     public partial class MainWindow : Window
     {
         public MainWindow()
@@ -13,6 +20,7 @@ namespace Luanti_360_photo
             InitializeComponent();
             // Shift-JIS(CP932)などの日本語出力を文字化けさせないための登録
             Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+
         }
         public static class AppGlobals
         {

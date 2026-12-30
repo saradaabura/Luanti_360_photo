@@ -17,5 +17,15 @@
         <Label Content="設定したFOV" HorizontalAlignment="Left" Margin="376,103,0,0" VerticalAlignment="Top" Height="27"/>
         <TextBox HorizontalAlignment="Left" Margin="380,173,0,0" TextWrapping="Wrap" Text="panorama.png" VerticalAlignment="Top" Width="120" TextChanged="panorama_filename_Changed"/>
         <Label Content="出力ファイル名" HorizontalAlignment="Left" Margin="376,146,0,0" VerticalAlignment="Top" Height="27"/>
+        <ListView Margin="489,217,82,60">
+            <ListView.View>
+            <GridView>
+                <GridViewColumn Header="表示名" DisplayMemberBinding="{Binding FileDescription}" Width="180" />
+                <GridViewColumn Header="ウィンドウタイトル" DisplayMemberBinding="{Binding Title}" Width="220" />
+                <GridViewColumn Header="プロセス名" DisplayMemberBinding="{Binding ProcessName}" Width="120" />
+                <GridViewColumn Header="PID" DisplayMemberBinding="{Binding ProcessId}" Width="70" />
+            </GridView>
+        </ListView.View>
+        </ListView>
     </Grid>
 </Window>
