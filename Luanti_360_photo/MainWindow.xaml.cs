@@ -1,116 +1,149 @@
-﻿using System.Diagnostics;
-using System.Runtime.InteropServices;
-using System.Security.AccessControl;
+﻿using System.Globalization;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
+using Luanti_360_photo.Services;
 
-namespace Luanti_360_photo
-{ 
-    public record RunningAppInfo(
-        int ProcessId,
-        string ProcessName,
-        string Title,
-        string FileDescription
-);
-    public partial class MainWindow : Window
+namespace Luanti_360_photo;
+
+public partial class MainWindow : Window
+{
+    private readonly StitchRunner _stitchRunner = new();
+
+    private string _screenshotPath = "";
+
+    private float _fovDegrees = 72.0f;
+
+    private string _panoramaFilename = "panorama.png";
+
+
+    public MainWindow()
     {
-        public MainWindow()
-        {
-            InitializeComponent();
-            // Shift-JIS(CP932)などの日本語出力を文字化けさせないための登録
-            Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        InitializeComponent();
 
-        }
-        public static class AppGlobals
-        {
-            public static string screenshot_path { get; set; } = "";
-            public static float fov_deg { get; set; } = 72.0f;
+        // CP932対応
+        Encoding.RegisterProvider(
+            CodePagesEncodingProvider.Instance);
+    }
 
-            public static string panorama_filename { get; set; } = "panorama.png";
-        }
 
-        // XAML側で Click="Run_stitch" にしている場合（戻り値を async void に修正）
-        private async void Run_stitch(object sender, RoutedEventArgs e)
-        {
-            OutputTextBox.Clear();
-            OutputTextBox.AppendText("実行を開始します...\n");
-            await ExecuteStitchAsync();
-        }
+    // =========================
+    // パノラマ生成
+    // =========================
 
-        // 実際の外部コマンド実行処理（共通化）
-        private async Task ExecuteStitchAsync()
+    private async void Run_stitch(
+        object sender,
+        RoutedEventArgs e)
+    {
+        OutputTextBox.Clear();
+
+        AppendOutput("パノラマ生成を開始します...");
+
+        try
         {
-            var psi = new ProcessStartInfo
+            var options = new StitchOptions(
+                ScreenshotPath: _screenshotPath,
+                FovDegrees: _fovDegrees,
+                PanoramaFilename: _panoramaFilename,
+                ViewsPath: Path.Combine(
+                    AppContext.BaseDirectory,
+                    "views.json")
+            );
+
+            var progress = new Progress<string>(
+                AppendOutput);
+
+            int exitCode = await _stitchRunner.RunAsync(
+                options,
+                progress);
+
+            if (exitCode == 0)
             {
-                FileName = "D:\\source\\repos\\Luanti_360_photo\\Luanti_360_photo\\libs\\stitch.exe",
-                Arguments = $"--output {AppGlobals.panorama_filename}--path {AppGlobals.screenshot_path} --fov {AppGlobals.fov_deg} --views ./views.json",
-                UseShellExecute = false,
-                CreateNoWindow = true,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                StandardOutputEncoding = Encoding.GetEncoding(932), // 文字化け防止
-                StandardErrorEncoding = Encoding.GetEncoding(932)
-            };
-
-            using var process = new Process { StartInfo = psi };
-
-            process.OutputDataReceived += (s, args) =>
+                AppendOutput("パノラマ生成が完了しました。");
+            }
+            else
             {
-                if (args.Data is not null)
-                {
-                    Dispatcher.Invoke(() =>
-                    {
-                        OutputTextBox.AppendText(args.Data + Environment.NewLine);
-                        OutputTextBox.ScrollToEnd();
-                    });
-                }
-            };
-
-            process.ErrorDataReceived += (s, args) =>
-            {
-                if (args.Data is not null)
-                {
-                    Dispatcher.Invoke(() =>
-                    {
-                        OutputTextBox.AppendText("[ERR] " + args.Data + Environment.NewLine);
-                        OutputTextBox.ScrollToEnd();
-                    });
-                }
-            };
-
-            process.Start();
-            process.BeginOutputReadLine();
-            process.BeginErrorReadLine();
-
-            await process.WaitForExitAsync();
-            OutputTextBox.AppendText("完了しました。\n");
-        }
-
-        private void OutputTextBox_TextChanged(object sender, TextChangedEventArgs e)
-        {
-        }
-
-        private void Choose_Luanti_window(object sender, RoutedEventArgs e)
-        {
-        }
-        private void screenshot_path_Changed(object sender, TextChangedEventArgs e)
-        {
-            AppGlobals.screenshot_path = ((TextBox)sender).Text;
-        }
-
-        private void FOV_deg_Changed(object sender, TextChangedEventArgs e)
-        {
-            if (float.TryParse(((TextBox)sender).Text, out float fov))
-            {
-                AppGlobals.fov_deg = fov;
+                AppendOutput(
+                    $"処理が失敗しました。終了コード: {exitCode}");
             }
         }
-
-        private void panorama_filename_Changed(object sender, TextChangedEventArgs e)
+        catch (Exception ex)
         {
-            AppGlobals.panorama_filename = ((TextBox)sender).Text;
+            AppendOutput("[ERROR] " + ex.Message);
         }
+    }
 
+
+    // =========================
+    // ログ表示
+    // =========================
+
+    private void AppendOutput(string message)
+    {
+        OutputTextBox.AppendText(
+            message + Environment.NewLine);
+
+        OutputTextBox.ScrollToEnd();
+    }
+
+
+    // =========================
+    // 設定値変更
+    // =========================
+
+    private void screenshot_path_Changed(
+        object sender,
+        TextChangedEventArgs e)
+    {
+        if (sender is TextBox textBox)
+            _screenshotPath = textBox.Text.Trim();
+    }
+
+
+    private void FOV_deg_Changed(
+        object sender,
+        TextChangedEventArgs e)
+    {
+        if (sender is TextBox textBox &&
+            float.TryParse(
+                textBox.Text,
+                NumberStyles.Float,
+                CultureInfo.CurrentCulture,
+                out float fov))
+        {
+            _fovDegrees = fov;
+        }
+        else
+        {
+            _fovDegrees = float.NaN;
+        }
+    }
+
+
+    private void panorama_filename_Changed(
+        object sender,
+        TextChangedEventArgs e)
+    {
+        if (sender is TextBox textBox)
+            _panoramaFilename = textBox.Text.Trim();
+    }
+
+
+    // =========================
+    // Luantiウィンドウ選択
+    // =========================
+
+    private void Choose_Luanti_window(
+        object sender,
+        RoutedEventArgs e)
+    {
+        // TODO: 起動中のLuantiウィンドウを選択する
+    }
+
+
+    private void OutputTextBox_TextChanged(
+        object sender,
+        TextChangedEventArgs e)
+    {
     }
 }
