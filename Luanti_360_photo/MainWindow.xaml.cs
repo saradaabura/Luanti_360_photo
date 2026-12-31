@@ -1,9 +1,12 @@
-﻿using System.Globalization;
+﻿using Luanti_360_photo.Services;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Net.ServerSentEvents;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
-using Luanti_360_photo.Services;
-using System.IO;
+using System.Xml.Linq;
 
 namespace Luanti_360_photo;
 
@@ -14,12 +17,13 @@ public partial class MainWindow : Window
     private float _fovDegrees = 72.0f;
     private string _panoramaFilename = "panorama.png";
 
-    private readonly GetWindowsname _getwindowname = new();
+    private readonly GetWindowNameRunner _getwindowname = new();
 
 
     public MainWindow()
     {
         InitializeComponent();
+        DataContext = this;
 
         // CP932対応
         Encoding.RegisterProvider(
@@ -86,6 +90,10 @@ public partial class MainWindow : Window
         OutputTextBox.ScrollToEnd();
     }
 
+    public class WindowInfo
+    {
+        public string Title { get; set; } = "";
+    }
 
     // =========================
     // 設定値変更
@@ -133,47 +141,27 @@ public partial class MainWindow : Window
     // Luantiウィンドウ選択
     // =========================
 
-    private void Choose_Luanti_window(
+    private async void Choose_Luanti_window(
         object sender,
         RoutedEventArgs e)
     {
-        OutputTextBox.Clear();
-
-        AppendOutput("パノラマ生成を開始します...");
-
-        try
+        AppendOutput($"現在起動中のウインドウを取得します。");
+        var runner = new GetWindowNameRunner();
+        IReadOnlyList<string> windowNames =
+            await runner.RunAsync();
+        string? luantiWindow = windowNames.FirstOrDefault(
+        name => name.Contains(
+        "Luanti",
+        StringComparison.OrdinalIgnoreCase));
+        if (luantiWindow == null)
         {
-            var options = new StitchOptions(
-                ScreenshotPath: _screenshotPath,
-                FovDegrees: _fovDegrees,
-                PanoramaFilename: _panoramaFilename,
-                ViewsPath: Path.Combine(
-                    AppContext.BaseDirectory,
-                    "views.json")
-            );
-
-            var progress = new Progress<string>(
-                AppendOutput);
-
-            int exitCode = await _getwindowname.RunAsync(
-                options,
-                progress);
-
-            if (exitCode == 0)
-            {
-                AppendOutput("パノラマ生成が完了しました。");
-            }
-            else
-            {
-                AppendOutput(
-                    $"処理が失敗しました。終了コード: {exitCode}");
-            }
+            AppendOutput($"ウインドウが見つかりませんでした。");
         }
-        catch (Exception ex)
+        WindowListView.Items.Clear();
+        foreach (var name in windowNames)
         {
-            AppendOutput("[ERROR] " + ex.Message);
+            WindowListView.Items.Add(new WindowInfo { Title = name });
         }
-    }
     }
 
 
