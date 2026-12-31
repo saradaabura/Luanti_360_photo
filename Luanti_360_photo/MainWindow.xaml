@@ -5,27 +5,177 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Luanti_360_photo"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
-        <TextBlock HorizontalAlignment="Left" Margin="10,10,0,0" TextWrapping="Wrap" Text="Luantiで360度写真を撮るソフト" VerticalAlignment="Top" FontSize="24"/>
-        <TextBox TextWrapping="Wrap" Text="ここに実行結果が表示されます。" Margin="10,217,10,31" Name="OutputTextBox" TextChanged="OutputTextBox_TextChanged"/>
-        <Button Content="有効なLuantiウィンドウを選択" HorizontalAlignment="Left" Margin="16,66,0,0" VerticalAlignment="Top" Click="Choose_Luanti_window" FontSize="20"/>
-        <Button Content="スティッチプログラムの実行" HorizontalAlignment="Left" Margin="16,115,0,0" VerticalAlignment="Top" Click="Run_stitch" FontSize="20" Width="241"/>
-        <TextBox HorizontalAlignment="Left" Margin="380,85,0,0" TextWrapping="Wrap" Text="screenshots/" VerticalAlignment="Top" Width="120" TextChanged="screenshot_path_Changed"/>
-        <Label Content="対象の画像ディレクトリ" HorizontalAlignment="Left" Margin="376,58,0,0" VerticalAlignment="Top" Height="27"/>
-        <TextBox HorizontalAlignment="Left" Margin="380,130,0,0" TextWrapping="Wrap" Text="72.0" VerticalAlignment="Top" Width="120" TextChanged="FOV_deg_Changed"/>
-        <Label Content="設定したFOV" HorizontalAlignment="Left" Margin="376,103,0,0" VerticalAlignment="Top" Height="27"/>
-        <TextBox HorizontalAlignment="Left" Margin="380,173,0,0" TextWrapping="Wrap" Text="panorama.png" VerticalAlignment="Top" Width="120" TextChanged="panorama_filename_Changed"/>
-        <Label Content="出力ファイル名" HorizontalAlignment="Left" Margin="376,146,0,0" VerticalAlignment="Top" Height="27"/>
-        <ListView Margin="489,217,82,60">
-            <ListView.View>
-            <GridView>
-                <GridViewColumn Header="表示名" DisplayMemberBinding="{Binding FileDescription}" Width="180" />
-                <GridViewColumn Header="ウィンドウタイトル" DisplayMemberBinding="{Binding Title}" Width="220" />
-                <GridViewColumn Header="プロセス名" DisplayMemberBinding="{Binding ProcessName}" Width="120" />
-                <GridViewColumn Header="PID" DisplayMemberBinding="{Binding ProcessId}" Width="70" />
-            </GridView>
-        </ListView.View>
-        </ListView>
+        Title="Luanti 360 Photo"
+        Height="650"
+        Width="1050"
+        MinHeight="550"
+        MinWidth="850"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="Margin" Value="0,4"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <Style TargetType="TextBox">
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <Style TargetType="Label">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="0,5"/>
+        </Style>
+
+        <Style TargetType="GroupBox">
+            <Setter Property="Padding" Value="12"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+            <Setter Property="FontSize" Value="15"/>
+        </Style>
+
+    </Window.Resources>
+
+    <Grid Background="#F4F6F9" Margin="16">
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="190"/>
+        </Grid.RowDefinitions>
+
+        <!-- ヘッダー -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,16">
+            <TextBlock Text="Luanti 360 Photo"
+                       FontSize="26"
+                       FontWeight="Bold"
+                       Foreground="#263445"/>
+
+            <TextBlock Text="Luantiのスクリーンショットから360度パノラマ画像を生成します。"
+                       FontSize="13"
+                       Foreground="#667085"
+                       Margin="0,4,0,0"/>
+        </StackPanel>
+
+        <!-- メイン -->
+        <Grid Grid.Row="1">
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="310"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- 左側 -->
+            <StackPanel Grid.Column="0">
+
+                <!-- Luantiウィンドウ -->
+                <GroupBox Header="Luanti ウィンドウ">
+                    <StackPanel>
+                        <TextBlock Text="撮影対象となるLuantiのウィンドウを選択します。"
+                                   TextWrapping="Wrap"
+                                   Foreground="#667085"
+                                   Margin="0,0,0,8"/>
+
+                        <Button Content="有効なLuantiウィンドウを選択"
+                                Click="Choose_Luanti_window"/>
+                    </StackPanel>
+                </GroupBox>
+
+                <!-- パノラマ設定 -->
+                <GroupBox Header="パノラマ設定">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- 画像ディレクトリ -->
+                        <StackPanel Grid.Row="0" Margin="0,0,0,12">
+                            <Label Content="対象の画像ディレクトリ"/>
+                            <TextBox Text="screenshots/"
+                                     TextChanged="screenshot_path_Changed"/>
+                        </StackPanel>
+
+                        <!-- FOV -->
+                        <StackPanel Grid.Row="1" Margin="0,0,0,12">
+                            <Label Content="設定したFOV（度）"/>
+                            <TextBox Text="72.0"
+                                     TextChanged="FOV_deg_Changed"/>
+                        </StackPanel>
+
+                        <!-- 出力ファイル -->
+                        <StackPanel Grid.Row="2">
+                            <Label Content="出力ファイル名"/>
+                            <TextBox Text="panorama.png"
+                                     TextChanged="panorama_filename_Changed"/>
+                        </StackPanel>
+
+                    </Grid>
+                </GroupBox>
+
+                <Button Content="パノラマ生成を実行"
+                        Click="Run_stitch"
+                        FontSize="16"
+                        FontWeight="Bold"
+                        Padding="12"
+                        Margin="0,4,0,0"
+                        Background="#2563EB"
+                        Foreground="White"
+                        BorderThickness="0"/>
+
+            </StackPanel>
+
+            <!-- 右側 -->
+            <GroupBox Grid.Column="2"
+                      Header="検出されたウィンドウ"
+                      Margin="0">
+
+                <ListView x:Name="WindowListView"
+                          HorizontalContentAlignment="Stretch">
+
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Header="ウィンドウタイトル"
+                                            DisplayMemberBinding="{Binding Title}"
+                                            Width="655"/>
+
+                        </GridView>
+                    </ListView.View>
+
+                </ListView>
+
+            </GroupBox>
+
+        </Grid>
+
+        <!-- 実行ログ -->
+        <GroupBox Grid.Row="2"
+                  Header="実行ログ"
+                  Margin="0,12,0,0">
+
+            <TextBox x:Name="OutputTextBox"
+                     IsReadOnly="True"
+                     AcceptsReturn="True"
+                     TextWrapping="NoWrap"
+                     VerticalScrollBarVisibility="Auto"
+                     HorizontalScrollBarVisibility="Auto"
+                     FontFamily="Consolas"
+                     FontSize="12"
+                     BorderThickness="0"
+                     Text="ここに実行結果が表示されます。"/>
+
+        </GroupBox>
+
     </Grid>
+
 </Window>
